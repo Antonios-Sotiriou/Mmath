@@ -11,10 +11,13 @@
 int main() {
 
     /* Init Values. */
-    vec4 P = { 1.23f, 4.1f, 2.1f, 0.f };
-    vec4 T = { 3.87f, 5.11f, 1.65f, 0.f };
-    vec4 Up = { 0.f, 1.f, 0.f, 0.f };
-    mat4x4 mat = pointAtMatrix(P, T, Up);
+    mat4x4 test_m = {
+        .m[0] = { 1.23f, 4.1f, 2.1f, 0.f },
+        .m[1] = { 3.87f, 5.11f, 1.65f, 0.f },
+        .m[2] = { 0.f, 1.f, 0.f, 0.f },
+        .m[3] = { 0.12f, 2.31f, 0.22f, 1.f },
+    };
+    mat4x4 persp = perspectiveMatrix(45.f, 1250 / 1230.f, 1.f, 1000.f);
 
     float average = 0.f;
     for (int j = 0; j < samples; j++) {
@@ -22,7 +25,7 @@ int main() {
 
         for (int i = 0; i < iterations; i++) {
             /* functions to be tested for performance. */
-            matMulMat(mat, identityMatrix());
+            matMulMat(test_m, persp);
         }
 
         diff = clock() - start;

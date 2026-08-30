@@ -26,7 +26,7 @@ SOFTWARE.
 #define MMATH_H 1
 
 #ifdef VECTORIZED_CODE
-#include <xmmintrin.h>
+#include <immintrin.h>
 
 typedef union vec4 {
     __m128 m;
@@ -63,6 +63,7 @@ void setvec4ArrayMulmat(vec4 vecs[], const int len, const mat4x4 m);
 mat4x4 matMulMat(const mat4x4 m1, const mat4x4 m2);
 mat4x4 transposeMatrix(const mat4x4 m);
 mat4x4 inverseMatrix(const mat4x4 m);
+void printMat4x4(const mat4x4 m);
 
 #ifdef MMATH_IMPLEMENTATION
 
@@ -74,92 +75,92 @@ const static vec4 invmor = { -0.f, -0.f, -0.f, 0.f };
 
 /* Identify Matrix or else Unit Matrix. */
 mat4x4 identityMatrix(void) {
-    return (mat4x4) {{
+    return (mat4x4) {
         _mm_setr_ps(1.f, 0.f, 0.f, 0.f),
         _mm_setr_ps(0.f, 1.f, 0.f, 0.f),
         _mm_setr_ps(0.f, 0.f, 1.f, 0.f),
         _mm_setr_ps(0.f, 0.f, 0.f, 1.f)
-    }};
+    };
 }
 /* Scale Matrix. */
 mat4x4 scaleMatrix(const float scale_x, const float scale_y, const float scale_z) {
-    return  (mat4x4) {{
+    return  (mat4x4) {
         _mm_setr_ps(scale_x, 0.f, 0.f, 0.f),
         _mm_setr_ps(0.f, scale_y, 0.f, 0.f),
         _mm_setr_ps(0.f, 0.f, scale_z, 0.f),
         _mm_setr_ps(0.f, 0.f, 0.f, 1.f)
-    }};
+    };
 }
 /* Translation Matrix. */
 mat4x4 translationMatrix(const float x, const float y, const float z) {
-    return  (mat4x4) {{
+    return  (mat4x4) {
         _mm_setr_ps(1.f, 0.f, 0.f, 0.f),
         _mm_setr_ps(0.f, 1.f, 0.f, 0.f),
         _mm_setr_ps(0.f, 0.f, 1.f, 0.f),
         _mm_setr_ps(x, y, z, 1.f)
-    }};
+    };
 }
 /* Rotate Object on X axis according the world origin */
 mat4x4 rotateXMatrix(const float angle) {
     const float cosa = cosf(angle);
     const float sina = sinf(angle);
-    return  (mat4x4) {{
+    return  (mat4x4) {
         _mm_setr_ps(1.f, 0.f, 0.f, 0.f),
         _mm_setr_ps(0.f, cosa, -sina, 0.f),
         _mm_setr_ps(0.f, sina, cosa, 0.f),
         _mm_setr_ps(0.f, 0.f, 0.f, 1.f)
-    }};
+    };
 }
 /* Rotate Object on Y axis according the world origin. */
 mat4x4 rotateYMatrix(const float angle) {
     const float cosa = cosf(angle);
     const float sina = sinf(angle);
-    return  (mat4x4) {{
+    return  (mat4x4) {
         _mm_setr_ps(cosa, 0.f, -sina, 0.f),
         _mm_setr_ps(0.f, 1.f, 0.f, 0.f),
         _mm_setr_ps(sina, 0.f, cosa, 0.f),
         _mm_setr_ps(0.f, 0.f, 0.f, 1.f)
-    }};
+    };
 }
 /* Rotate Object on Z axis according the world origin */
 mat4x4 rotateZMatrix(const float angle) {
     const float cosa = cosf(angle);
     const float sina = sinf(angle);
-    return  (mat4x4) {{
+    return  (mat4x4) {
         _mm_setr_ps(cosa, sina, 0.f, 0.f),
         _mm_setr_ps(-sina, cosa, 0.f, 0.f),
         _mm_setr_ps(0.f, 0.f, 1.f, 0.f),
         _mm_setr_ps(0.f, 0.f, 0.f, 1.f)
-    }};
+    };
 }
 /* Orthographic Projection Matrix. l: left, r: right, t: top, b: bottom, n: near, f: far.*/
 mat4x4 orthographicMatrix(const float l, const float r, const float t, const float b, const float n, const float f) {
-    return  (mat4x4) {{
+    return  (mat4x4) {
         _mm_setr_ps(2.f / (r - l), 0.f, 0.f, 0.f),
         _mm_setr_ps(0.f, 2.f / (b - t), 0.f, 0.f),
         _mm_setr_ps(0.f, 0.f, 1.0f / (f - n), 0.f),
         _mm_setr_ps(((r + l) / (r - l)), ((b + t) / (b - t)), ((f + n) / (f - n)), 1.f)
-    }};
+    };
 }
 /* Perspective Projection Matrix. */
 mat4x4 perspectiveMatrix(const float fov, const float aspectratio, const float zn, const float zf) {
     const float fovRadius = 1.f / tanf(fov * 0.5f / 180.0f * 3.14159f);
-    return  (mat4x4) {{
-        _mm_setr_ps(fovRadius, 0.f, 0.f, 0.f),
-        _mm_setr_ps(0.f, aspectratio * fovRadius, 0.f, 0.f),
+    return  (mat4x4) {
+        _mm_setr_ps(fovRadius / aspectratio, 0.f, 0.f, 0.f),
+        _mm_setr_ps(0.f, fovRadius, 0.f, 0.f),
         _mm_setr_ps(0.f, 0.f, zf / (zf - zn), 1.f),
         _mm_setr_ps(0.f, 0.f, (zf * zn) / (zn - zf), 0.f)
-    }};
+    };
 }
 /* Reverse Perspective Projection Matrix. fov: field of view, ar: aspect ratio. */
 mat4x4 reperspectiveMatrix(const float fov, const float aspectratio) {
     const float fovRadius = 1.f / tanf(fov * 0.5f / 180.0f * 3.14159f);
-    return  (mat4x4) {{
+    return  (mat4x4) {
         _mm_setr_ps(aspectratio / fovRadius, 0.f, 0.f, 0.f),
-        _mm_setr_ps(0.f, aspectratio / fovRadius, 0.f, 0.f),
+        _mm_setr_ps(0.f, 1.f / fovRadius, 0.f, 0.f),
         _mm_setr_ps(0.f, 0.f, 0.f, 0.f),
         _mm_setr_ps(0.f, 0.f, 1.f, 1.f)
-    }};
+    };
 }
 /* The Camera Matrix or as used to called the View Matrix.Returns a new 4x4 Matrix. */
 mat4x4 lookAtMatrix(const vec4 P, const vec4 U, const vec4 V, const vec4 N) {
@@ -449,8 +450,8 @@ mat4x4 orthographicMatrix(const float l, const float r, const float t, const flo
 mat4x4 perspectiveMatrix(const float fov, const float ar, const float zn, const float zf) {
     mat4x4 m = { 0 };
     float fovRadius = 1.f / tanf(fov * 0.5f / 180.0f * 3.14159f);
-    m.m[0].c[0] = fovRadius;
-    m.m[1].c[1] = ar * fovRadius;
+    m.m[0].c[0] = fovRadius / ar;
+    m.m[1].c[1] = fovRadius;
     m.m[2].c[2] = zf / (zf - zn);
     m.m[2].c[3] = 1.0f;
     m.m[3].c[2] = (zf * zn) / (zn - zf);
@@ -461,7 +462,7 @@ mat4x4 reperspectiveMatrix(const float fov, const float ar) {
     mat4x4 m = { 0 };
     const float fovRadius = 1.f / tanf(fov * 0.5f / 180.0f * 3.14159f);
     m.m[0].c[0] = ar / fovRadius;
-    m.m[1].c[1] = ar / fovRadius;
+    m.m[1].c[1] = 1.0f / fovRadius;
     m.m[3].c[2] = 1.0f;
     m.m[3].c[3] = 1.0f;
     return m;
